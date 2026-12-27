@@ -197,14 +197,14 @@
     #dewNav.open #dewBurger span:last-child  { transform: translateY(-3px) rotate(-45deg); }
     /* ── "the case" / "contribute" / "references" buttons + overlays ───────────────────────── */
     #dewNavLeft { display: flex; align-items: center; gap: 1.5em; }
-    #dewCase, #dewQuestion, #dewContribute, #dewReferences {
+    #dewCase, #dewQuestion, #dewContribute, #dewReferences, #dewGame {
       font-family: 'Space Mono',monospace; font-size: 11px;
       letter-spacing: .16em; text-transform: lowercase;
       color: rgba(159,232,219,.68); background: none; border: none;
       cursor: pointer; padding: 0; pointer-events: auto; text-decoration: none;
       transition: color .25s ease;
     }
-    #dewCase:hover, #dewQuestion:hover, #dewContribute:hover, #dewReferences:hover { color: rgba(159,232,219,1); }
+    #dewCase:hover, #dewQuestion:hover, #dewContribute:hover, #dewReferences:hover, #dewGame:hover { color: rgba(159,232,219,1); }
     #dewCaseOverlay, #dewQuestionOverlay, #dewBalanceOverlay, #dewContributeOverlay {
       display: none; position: fixed; inset: 0; z-index: 9;
       align-items: center; justify-content: center;
@@ -240,10 +240,10 @@
       transition: color .2s ease, border-color .2s ease;
     }
     #dewMailLink:hover { color: #fff; border-color: rgba(159,232,219,.8); }
-    /* phones: the four top-bar items move into the menu so the bar is just logo + menu button */
-    @media (max-width: 640px) {
+    /* small screens: the five top-bar items move into the menu so the bar is just logo + menu button */
+    @media (max-width: 760px) {
       #dewNav { padding-left: 16px; padding-right: 16px; }
-      #dewCase, #dewQuestion, #dewContribute, #dewReferences { display: none; }
+      #dewCase, #dewQuestion, #dewContribute, #dewReferences, #dewGame { display: none; }
       #dewLinks .dewMenuExtra { display: list-item; }
       #dewLinks { left: 16px; right: 16px; }
     }
@@ -281,6 +281,7 @@
       <button id="dewQuestion">the question</button>
       <button id="dewContribute">contribute</button>
       <a id="dewReferences" href="/references.html">references</a>
+      <a id="dewGame" href="/dewfog-game.html">the game</a>
       <button id="dewBurger" aria-label="menu" aria-expanded="false">
         <span></span><span></span>
       </button>
@@ -289,7 +290,8 @@
       <li class="dewMenuExtra"><button data-for="dewCase">the case</button></li>
       <li class="dewMenuExtra"><button data-for="dewQuestion">the question</button></li>
       <li class="dewMenuExtra"><button data-for="dewContribute">contribute</button></li>
-      <li class="dewMenuExtra dewMenuLast"><a href="/references.html">references</a></li>
+      <li class="dewMenuExtra"><a href="/references.html">references</a></li>
+      <li class="dewMenuExtra dewMenuLast"><a href="/dewfog-game.html">the game</a></li>
       <li><a href="/double-slit.html">the double slit</a></li>
       <li><a href="/emc2.html">e = mc²</a></li>
       <li><a href="/entanglement.html">entanglement</a></li>
@@ -430,6 +432,7 @@
       <li><a href="/tesla-quote.html" style="color:rgba(159,232,219,.7);font-size:12px;">tesla quote</a></li>
       <li><a href="/biophotons.html" style="color:rgba(159,232,219,.7);font-size:12px;">biophotons</a></li>
       <li><a href="/advaita.html" style="color:rgba(159,232,219,.7);font-size:12px;">advaita vedanta</a></li>
+      <li><a href="/dewfog-game.html" style="color:rgba(159,232,219,.7);font-size:12px;">the game</a></li>
     </ul>
   </nav>
 </main>

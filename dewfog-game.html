@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dewfog: a free atom-building game for kids — dewfog</title>
+  <meta name="description" content="Zap particles, build real atoms and molecules, and use them to survive on an asteroid. A free science game for kids and families, solo or with friends.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://dewfog.com/dewfog-game.html">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://dewfog.com/dewfog-game.html">
+  <meta property="og:title" content="Dewfog: a free atom-building game for kids">
+  <meta property="og:description" content="Zap particles, build real atoms and molecules, and use them to survive on an asteroid. A free science game for kids and families, solo or with friends.">
+  <meta property="og:image" content="https://dewfog.com/images/dewfog-game-og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Six glowing little souls and the particles they catch, in Dewfog, the game">
+  <meta property="og:site_name" content="dewfog">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Dewfog: a free atom-building game for kids">
+  <meta name="twitter:description" content="Zap particles, build real atoms and molecules, and use them to survive on an asteroid. A free science game for kids and families, solo or with friends.">
+  <meta name="twitter:image" content="https://dewfog.com/images/dewfog-game-og.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "VideoGame",
+    "name": "Dewfog",
+    "description": "Zap particles, build real atoms and molecules, and use them to survive on an asteroid. A free science game for kids and families, solo or with friends.",
+    "url": "https://dewfog.com/dewfog-game.html",
+    "image": "https://dewfog.com/images/dewfog-game-og.png",
+    "screenshot": ["https://dewfog.com/images/dewfog-game.webp", "https://dewfog.com/images/dewfog-game-menu.webp"],
+    "inLanguage": "en",
+    "applicationCategory": "GameApplication",
+    "genre": ["Educational", "Adventure"],
+    "isAccessibleForFree": true,
+    "operatingSystem": "Linux",
+    "gamePlatform": "PC",
+    "playMode": ["SinglePlayer", "MultiPlayer", "CoOp"],
+    "numberOfPlayers": { "@type": "QuantitativeValue", "minValue": 1, "maxValue": 4 },
+    "license": "https://www.gnu.org/licenses/gpl-3.0.html",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD", "url": "https://github.com/fih-code/dewfog-game" },
+    "publisher": { "@type": "Organization", "name": "dewfog", "url": "https://dewfog.com/" }
+  }
+  </script>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Italiana&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap">
+  <style>
+    html { scroll-behavior: smooth; scroll-padding-top: 70px; }
+    html, body { margin: 0; padding: 0; background: #0b1316; }
+    * { box-sizing: border-box; }
+    body { font-family: 'Space Mono', monospace; color: rgba(223,240,236,.85); overflow-x: hidden; }
+    #top-nav {
+      position: sticky; top: 0; z-index: 10;
+      display: flex; align-items: center; gap: 16px;
+      padding: 18px 5% 14px;
+      background: rgba(11,19,22,.94);
+      border-bottom: 1px solid rgba(159,232,219,.08);
+    }
+    #home-btn {
+      font-size: 11px; letter-spacing: .2em; text-transform: uppercase;
+      color: rgba(159,232,219,.88); text-decoration: none;
+      pointer-events: auto; transition: color .4s ease;
+    }
+    #home-btn:hover { color: rgba(159,232,219,1); }
+    #dewContribute, #dewReferences {
+      font-size: 11px; letter-spacing: .2em; text-transform: uppercase;
+      color: rgba(159,232,219,.68); background: none; border: none;
+      cursor: pointer; padding: 0; pointer-events: auto;
+      transition: color .4s ease; text-decoration: none;
+    }
+    #dewContribute:hover { color: rgba(159,232,219,1); }
+    #dewContributeOverlay {
+      display: none; position: fixed; inset: 0; z-index: 20;
+      align-items: center; justify-content: center;
+      background: rgba(6,12,14,.58);
+      backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+    }
+    #dewContributeOverlay.open { display: flex; animation: navDrop .22s ease; }
+    #dewContributePanel {
+      position: relative; max-width: 480px; width: 90%;
+      padding: 32px 36px;
+      background: rgba(7,13,16,.96);
+      border: 1px solid rgba(159,232,219,.10);
+      border-radius: 3px;
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      font-family: 'Space Mono', monospace;
+    }
+    #dewContributeClose {
+      position: absolute; top: 12px; right: 16px;
+      font-size: 13px; color: rgba(159,232,219,.4);
+      background: none; border: none; cursor: pointer;
+      padding: 4px; line-height: 1;
+      transition: color .2s ease;
+    }
+    #dewContributeClose:hover { color: rgba(159,232,219,.8); }
+    #dewContributePanel p {
+      font-size: 10px; line-height: 2; letter-spacing: .05em;
+      color: rgba(159,232,219,.82); margin: 0;
+    }
+    #dewContributePanel p + p { margin-top: 1.2em; }
+    #dewMailLink {
+      color: rgba(159,232,219,.95); text-decoration: none;
+      border-bottom: 1px solid rgba(159,232,219,.35);
+      transition: color .2s ease, border-color .2s ease;
+    }
+    #dewMailLink:hover { color: #fff; border-color: rgba(159,232,219,.8); }
+    #nav-burger {
+      display: flex; flex-direction: column; justify-content: center;
+      gap: 4px; background: none; border: none; padding: 4px; margin: 0;
+      cursor: pointer; pointer-events: auto;
+    }
+    #nav-burger span {
+      display: block; width: 15px; height: 1px;
+      background: rgba(159,232,219,.6);
+      transition: transform .25s ease, background .25s ease;
+    }
+    #nav-burger:hover span { background: rgba(159,232,219,.95); }
+    #nav-burger.open span:first-child { transform: translateY(2.5px) rotate(45deg); }
+    #nav-burger.open span:last-child  { transform: translateY(-2.5px) rotate(-45deg); }
+    #nav-links {
+      display: none; flex-direction: column; gap: 10px;
+      position: absolute; top: calc(100% + 14px); left: 0;
+      padding: 14px 18px; margin: 0;
+      background: rgba(7,13,16,.94);
+      border: 1px solid rgba(159,232,219,.08);
+      border-radius: 3px;
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      pointer-events: auto;
+      max-height: 70vh; overflow-y: auto;
+    }
+    #nav-links.open { display: flex; animation: navDrop .18s ease; }
+    #nav-links a {
+      font-family: 'Space Mono', monospace; font-size: 11px;
+      letter-spacing: .14em; text-transform: lowercase; text-decoration: none;
+      color: rgba(159,232,219,.7); white-space: nowrap;
+      transition: color .2s ease, text-shadow .2s ease;
+    }
+    #nav-links a:hover { color: rgba(159,232,219,.95); text-shadow: 0 0 10px rgba(159,232,219,.35); }
+    @keyframes navDrop { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+    #nav-links { top: calc(100% + 6px); left: 5%; }
+    button { font-family: inherit; }
+    a:focus-visible, button:focus-visible { outline: 1px solid rgba(159,232,219,.8); outline-offset: 4px; }
+    h1, h2 {
+      font-family: 'Italiana', serif; font-weight: 400; text-transform: lowercase; margin: 0;
+      letter-spacing: .06em; color: rgba(223,240,236,.92); text-wrap: balance;
+      text-shadow: 0 0 26px rgba(159,232,219,.4), 0 0 60px rgba(159,232,219,.18);
+    }
+    h1 { font-size: clamp(2.2rem,6vw,4.4rem); line-height: 1.08; }
+    h2 { font-size: clamp(1.7rem,3.6vw,2.7rem); line-height: 1.15; }
+    h3 { font-size: 14px; font-weight: 700; margin: 0 0 8px; color: rgba(255,248,228,.95); }
+    p { margin: 0; }
+    .subtitle { font-size: 11px; letter-spacing: .3em; text-transform: uppercase; color: rgba(159,232,219,.75); margin-top: 1em; }
+
+    #hero { position: relative; height: calc(100svh - 52px); min-height: 600px; max-height: 1000px; overflow: hidden; }
+    #heroCanvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    #heroText { position: relative; text-align: center; padding: clamp(28px,6vh,64px) 20px 0; pointer-events: none; }
+    #heroText a { pointer-events: auto; }
+    .lede { max-width: 600px; margin: 22px auto 0; font-size: 14px; line-height: 1.8; color: rgba(223,240,236,.88); }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; margin-top: 26px; }
+    .cta {
+      display: inline-block; padding: 13px 24px; border-radius: 3px; text-decoration: none;
+      font-size: 13px; font-weight: 700; color: #0b1316; background: rgb(159,232,219);
+      transition: background .25s ease, color .25s ease;
+    }
+    .cta:hover { background: rgb(255,248,228); }
+    .cta.quiet { background: rgba(11,19,22,.6); color: rgb(159,232,219); box-shadow: inset 0 0 0 1px rgba(159,232,219,.4); font-weight: 400; }
+    .cta.quiet:hover { color: rgb(255,248,228); box-shadow: inset 0 0 0 1px rgba(255,248,228,.7); }
+
+    main { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+    section { padding: clamp(56px,9vw,104px) 0 0; }
+    .sub { font-size: 14px; line-height: 1.8; max-width: 580px; margin-top: 14px; color: rgba(159,232,219,.85); }
+    .sub.wide { margin-top: 32px; }
+
+    #cards { display: grid; grid-template-columns: repeat(3,1fr); gap: 44px 32px; margin-top: 30px; }
+    .card { text-align: center; }
+    .card canvas { display: block; width: 100%; height: 230px; }
+    .card h3 { font-family: 'Italiana', serif; font-weight: 400; font-size: 27px; letter-spacing: .05em; margin: 0; color: rgb(var(--c)); }
+    .card .role { font-size: 12px; color: rgba(223,240,236,.7); margin-top: 2px; }
+    .card .blurb { font-size: 13px; line-height: 1.7; margin: 10px auto 14px; }
+    .card dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; max-width: 230px; margin: 0 auto; font-size: 12px; align-items: center; }
+    .card dt { text-align: left; color: rgba(223,240,236,.7); }
+    .card dd { margin: 0; height: 4px; border-radius: 2px; background: rgba(159,232,219,.13); }
+    .card dd i { display: block; height: 100%; width: var(--v); border-radius: 2px; background: rgb(var(--c)); }
+
+    figure { margin: 28px 0 0; }
+    figure img { display: block; width: 100%; height: auto; border-radius: 3px; border: 1px solid rgba(159,232,219,.18); }
+    figcaption { font-size: 12px; line-height: 1.7; color: rgba(159,232,219,.75); margin-top: 10px; }
+    .steps, .trio { display: grid; grid-template-columns: repeat(3,1fr); gap: 32px; margin: 34px 0 0; padding: 0; }
+    .steps { list-style: none; }
+    .steps p, .trio p { font-size: 13px; line-height: 1.8; color: rgba(223,240,236,.82); }
+    .trio a { color: rgb(240,198,154); text-underline-offset: 3px; }
+    .trio a:hover { color: rgb(255,248,228); }
+
+    .family { margin: 40px 0 0; padding-top: 14px; border-top: 1px solid rgba(159,232,219,.14); color: rgb(240,198,154); }
+    .sprites { list-style: none; margin: 22px 0 0; padding: 0; display: grid; grid-template-columns: repeat(6,1fr); gap: 28px 18px; text-align: center; }
+    .sprites i {
+      display: block; width: 140px; height: 140px; margin: -12px auto -14px;
+      background: url(/images/dewfog-particles.webp) calc(var(--n) * -140px) 0 / 2660px 140px no-repeat;
+    }
+    .sprites b { display: block; font-size: 13px; color: rgba(255,248,228,.95); }
+    .sprites span { display: block; font-size: 12px; line-height: 1.6; margin-top: 4px; color: rgba(223,240,236,.72); }
+
+    .lead { font-size: 16px; margin: 44px 0 0; }
+    .needs { display: grid; grid-template-columns: repeat(4,1fr); gap: 28px; margin: 28px 0 0; }
+    .needs dt { font-size: 14px; font-weight: 700; color: rgb(var(--c)); padding-top: 12px; border-top: 4px solid rgba(var(--c),.75); }
+    .needs dd { margin: 8px 0 0; font-size: 13px; line-height: 1.8; color: rgba(223,240,236,.82); }
+    .more { list-style: none; margin: 30px 0 34px; padding: 0; display: grid; grid-template-columns: repeat(3,1fr); gap: 0 32px; }
+    .more a { display: block; height: 100%; padding: 18px 0; border-top: 1px solid rgba(159,232,219,.18); text-decoration: none; }
+    .more b { display: block; font-size: 14px; color: rgb(240,198,154); }
+    .more span { display: block; font-size: 13px; line-height: 1.7; margin-top: 6px; color: rgba(223,240,236,.82); }
+    .more a:hover b { color: rgb(255,248,228); }
+
+    #get { text-align: center; padding-bottom: 96px; }
+    #get canvas { display: block; width: 100%; height: 210px; margin-bottom: 18px; }
+    #get .sub { margin: 14px auto 26px; }
+
+    @media (max-width: 860px) {
+      #cards { grid-template-columns: repeat(2,1fr); gap: 36px 20px; }
+      .steps, .trio { grid-template-columns: 1fr; gap: 26px; }
+      .sprites { grid-template-columns: repeat(3,1fr); }
+      .needs, .more { grid-template-columns: repeat(2,1fr); }
+    }
+    @media (max-width: 480px) {
+      #top-nav { gap: 12px; }
+      #home-btn, #dewContribute, #dewReferences { letter-spacing: .08em !important; }
+      .card canvas { height: 180px; }
+      .sprites { grid-template-columns: repeat(2,1fr); }
+      .more { grid-template-columns: 1fr; }
+      #hero { min-height: 660px; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  </style>
+</head>
+<body>
+
+<div id="top-nav">
+  <a id="home-btn" href="/">home</a>
+  <button id="dewContribute">contribute</button>
+  <a id="dewReferences" href="/references.html">references</a>
+  <button id="nav-burger" aria-label="menu" aria-expanded="false">
+    <span></span><span></span>
+  </button>
+  <div id="nav-links" role="menu">
+    <a href="/double-slit.html">double slit</a>
+    <a href="/emc2.html">e=mc²</a>
+    <a href="/entanglement.html">entanglement</a>
+    <a href="/near-death.html">near death</a>
+    <a href="/oneness.html">oneness</a>
+    <a href="/superposition.html">superposition</a>
+    <a href="/holographic.html">holographic</a>
+    <a href="/many-worlds.html">many worlds</a>
+    <a href="/hard-problem.html">hard problem</a>
+    <a href="/entropy.html">entropy</a>
+    <a href="/universe.html">universe</a>
+    <a href="/black-hole.html">black hole</a>
+    <a href="/spacetime.html">spacetime</a>
+    <a href="/present-moment.html">present moment</a>
+    <a href="/default-mode.html">default mode</a>
+    <a href="/interface-theory.html">interface theory</a>
+    <a href="/antenna.html">the antenna</a>
+    <a href="/quantum-myths.html">quantum myths</a>
+    <a href="/fine-tuning.html">fine-tuning</a>
+    <a href="/self-inquiry.html">self-inquiry</a>
+    <a href="/cell-turnover.html">cell turnover</a>
+    <a href="/split-brain.html">split brain</a>
+    <a href="/realer-than-real.html">dmt</a>
+    <a href="/leaving-on-command.html">out-of-body experience</a>
+    <a href="/gateway.html">gateway report</a>
+    <a href="/the-particle-they-didnt-want-to-name.html">higgs boson</a>
+    <a href="/free-will.html">free will</a>
+    <a href="/terminal-lucidity.html">terminal lucidity</a>
+    <a href="/covert-consciousness.html">covert consciousness</a>
+    <a href="/lucid-dreaming.html">lucid dreaming</a>
+    <a href="/reincarnation.html">reincarnation</a>
+    <a href="/tesla-quote.html">tesla quote</a>
+    <a href="/biophotons.html">biophotons</a>
+    <a href="/advaita.html">advaita vedanta</a>
+  </div>
+</div>
+
+<header id="hero">
+  <canvas id="heroCanvas" aria-hidden="true"></canvas>
+  <div id="heroText">
+    <h1>dewfog, the game</h1>
+    <div class="subtitle">zap · build · explore</div>
+    <p class="lede">six souls, each a small spark of awareness, on one drifting asteroid full of particles to catch with slime. build real atoms and molecules, and use them to stay alive. a free game for kids and families.</p>
+    <div class="cta-row">
+      <a class="cta" href="https://github.com/fih-code/dewfog-game" target="_blank" rel="noopener">get the game, free</a>
+      <a class="cta quiet" href="#crew">meet the crew</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section id="crew">
+    <h2>pick your soul</h2>
+    <p class="sub">each one plays differently. one is fast, one is tough, one brings snacks.</p>
+    <div id="cards">
+      <article class="card" style="--c:160,228,255">
+        <canvas data-ghost="0" role="img" aria-label="Kael, a glowing little soul"></canvas>
+        <h3>kael</h3><p class="role">the wanderer</p><p class="blurb">a balanced slime slinger.</p>
+        <dl><dt>hearts</dt><dd><i style="--v:62%"></i></dd><dt>speed</dt><dd><i style="--v:79%"></i></dd><dt>reach</dt><dd><i style="--v:70%"></i></dd></dl>
+      </article>
+      <article class="card" style="--c:255,236,150">
+        <canvas data-ghost="1" role="img" aria-label="Sola, a glowing little soul"></canvas>
+        <h3>sola</h3><p class="role">the scout</p><p class="blurb">fast, and sees far ahead.</p>
+        <dl><dt>hearts</dt><dd><i style="--v:50%"></i></dd><dt>speed</dt><dd><i style="--v:100%"></i></dd><dt>reach</dt><dd><i style="--v:61%"></i></dd></dl>
+      </article>
+      <article class="card" style="--c:175,245,205">
+        <canvas data-ghost="2" role="img" aria-label="Ironleaf, a glowing little soul"></canvas>
+        <h3>ironleaf</h3><p class="role">the knight</p><p class="blurb">heavy armour, slow stride.</p>
+        <dl><dt>hearts</dt><dd><i style="--v:100%"></i></dd><dt>speed</dt><dd><i style="--v:65%"></i></dd><dt>reach</dt><dd><i style="--v:73%"></i></dd></dl>
+      </article>
+      <article class="card" style="--c:210,190,255">
+        <canvas data-ghost="3" role="img" aria-label="Pip, a glowing little soul"></canvas>
+        <h3>pip</h3><p class="role">the traveller</p><p class="blurb">his slime flies the furthest.</p>
+        <dl><dt>hearts</dt><dd><i style="--v:62%"></i></dd><dt>speed</dt><dd><i style="--v:77%"></i></dd><dt>reach</dt><dd><i style="--v:100%"></i></dd></dl>
+      </article>
+      <article class="card" style="--c:255,205,175">
+        <canvas data-ghost="4" role="img" aria-label="Marigold, a glowing little soul"></canvas>
+        <h3>marigold</h3><p class="role">the cook</p><p class="blurb">snacks heal a heart every 8 seconds.</p>
+        <dl><dt>hearts</dt><dd><i style="--v:75%"></i></dd><dt>speed</dt><dd><i style="--v:72%"></i></dd><dt>reach</dt><dd><i style="--v:67%"></i></dd></dl>
+      </article>
+      <article class="card" style="--c:228,236,248">
+        <canvas data-ghost="5" role="img" aria-label="Tumble, a glowing little soul"></canvas>
+        <h3>tumble</h3><p class="role">the elder</p><p class="blurb">slow, but his slime is extra gooey: double power.</p>
+        <dl><dt>hearts</dt><dd><i style="--v:50%"></i></dd><dt>speed</dt><dd><i style="--v:67%"></i></dd><dt>reach</dt><dd><i style="--v:76%"></i></dd></dl>
+      </article>
+    </div>
+  </section>
+
+  <section id="play">
+    <h2>catch it, build it</h2>
+    <figure>
+      <img src="/images/dewfog-game.webp" width="1600" height="900" loading="lazy" alt="Four souls, Ironleaf, Kael, Tumble and Pip, among teal and pink crystals on the asteroid. Ironleaf slings green slime at a red proton while Kael reaches a green neutron. A panel shows an oxygen atom being built.">
+      <figcaption>four friends catching protons, neutrons and electrons for an oxygen atom.</figcaption>
+    </figure>
+    <ol class="steps">
+      <li><h3>sling slime</h3><p>your slime sticks to a particle and pulls it home. red slime grabs electrons, blue slime grabs protons, because opposite charges attract.</p></li>
+      <li><h3>build atoms</h3><p>the numbers are the real ones. hydrogen takes 1 proton and 1 electron. oxygen takes 8 protons, 8 neutrons and 8 electrons.</p></li>
+      <li><h3>join them with light</h3><p>photons bond your atoms into water, methane, ammonia, oxygen or carbon dioxide. make all five and you're a master molecule maker.</p></li>
+    </ol>
+  </section>
+
+  <section id="build">
+    <h2>build what you like, when you like</h2>
+    <p class="sub">press C at any time and choose an atom or a molecule. change your mind whenever you want. you keep every part you've caught.</p>
+    <figure>
+      <img src="/images/dewfog-game-menu.webp" width="1016" height="612" loading="lazy" alt="The game's build menu, titled What will you build? It has a row of atoms: hydrogen, carbon, nitrogen and oxygen. Then a row of molecules: water, methane, ammonia, oxygen and carbon dioxide. The last row is for staying alive: air tank, water bottle, sugar plant, vegetable garden, charcoal fire and gas heater.">
+      <figcaption>the build menu: atoms, molecules, and the things that keep you alive.</figcaption>
+    </figure>
+    <h3 class="lead">then use it to stay alive</h3>
+    <p class="sub">your team shares four bars that slowly run down. what you build fills them up again, with real chemistry.</p>
+    <dl class="needs">
+      <div style="--c:159,232,219"><dt>air</dt><dd>fill an air tank with oxygen.</dd></div>
+      <div style="--c:120,180,255"><dt>water</dt><dd>two hydrogen atoms and one oxygen atom make a drink.</dd></div>
+      <div style="--c:150,220,110"><dt>food</dt><dd>a plant turns water and carbon dioxide into sugar, and gives you oxygen back.</dd></div>
+      <div style="--c:255,165,95"><dt>warmth</dt><dd>burn charcoal or gas. both need oxygen, and both give off carbon dioxide for your plants.</dd></div>
+    </dl>
+  </section>
+
+  <section id="particles">
+    <h2>nineteen wild ones</h2>
+    <p class="sub">all 17 particles of physics' standard model, plus the proton and the neutron. the heavy ones change into lighter ones, so be quick.</p>
+    <h3 class="family">made of quarks</h3>
+    <ul class="sprites">
+      <li><i style="--n:0"></i><b>proton</b><span>positive and bouncy</span></li>
+      <li><i style="--n:1"></i><b>neutron</b><span>sleepy until slimed</span></li>
+    </ul>
+    <h3 class="family">quarks</h3>
+    <ul class="sprites">
+      <li><i style="--n:4"></i><b>up quark</b><span>two ups and a down make a proton</span></li>
+      <li><i style="--n:9"></i><b>down quark</b><span>two downs and an up make a neutron</span></li>
+      <li><i style="--n:10"></i><b>strange quark</b><span>turns into an up</span></li>
+      <li><i style="--n:11"></i><b>charm quark</b><span>turns into a strange</span></li>
+      <li><i style="--n:12"></i><b>bottom quark</b><span>turns into a charm</span></li>
+      <li><i style="--n:8"></i><b>top quark</b><span>the heaviest particle of all</span></li>
+    </ul>
+    <h3 class="family">the electron and its family</h3>
+    <ul class="sprites">
+      <li><i style="--n:2"></i><b>electron</b><span>tiny and jittery</span></li>
+      <li><i style="--n:13"></i><b>muon</b><span>like an electron, but 207 times heavier</span></li>
+      <li><i style="--n:14"></i><b>tau</b><span>heavier still, and gone in a blink</span></li>
+      <li><i style="--n:6"></i><b>electron neutrino</b><span>rare and shy</span></li>
+      <li><i style="--n:15"></i><b>muon neutrino</b><span>keeps changing its kind</span></li>
+      <li><i style="--n:16"></i><b>tau neutrino</b><span>slips through almost anything</span></li>
+    </ul>
+    <h3 class="family">forces, and the higgs</h3>
+    <ul class="sprites">
+      <li><i style="--n:5"></i><b>photon</b><span>a spark of light</span></li>
+      <li><i style="--n:3"></i><b>gluon</b><span>sticky: it glues quarks together</span></li>
+      <li><i style="--n:17"></i><b>w boson</b><span>helps the sun shine</span></li>
+      <li><i style="--n:18"></i><b>z boson</b><span>bursts into two parts</span></li>
+      <li><i style="--n:7"></i><b>higgs boson</b><span>its field gives other particles their mass</span></li>
+    </ul>
+  </section>
+
+  <section id="real">
+    <h2>strange, and true</h2>
+    <p class="sub">the oddest things in the game are borrowed from real physics.</p>
+    <div class="trio">
+      <div><h3>three places at once</h3><p>some electrons arrive fuzzy, in three spots together. slime one and it settles, at random. <a href="/superposition.html">about superposition</a></p></div>
+      <div><h3>paired electrons</h3><p>measure one and its partner is decided at the same moment, always the opposite way. <a href="/entanglement.html">about entanglement</a></p></div>
+      <div><h3>looking changes things</h3><p>too many particles chasing you? observe them. every one nearby has to become definite, and freezes for five seconds. <a href="/double-slit.html">about the double slit experiment</a></p></div>
+    </div>
+  </section>
+
+  <section id="together">
+    <h2>better together</h2>
+    <div class="trio">
+      <div><h3>on your own</h3><p>explore at your own pace. it works offline.</p></div>
+      <div><h3>two at one computer</h3><p>share a keyboard or plug in gamepads. bumped out? you come back right beside your friend.</p></div>
+      <div><h3>up to four online</h3><p>one of you hosts, the others join, and everything you build is shared. easiest on the same wi-fi.</p></div>
+    </div>
+    <p class="sub wide">turn what you make into ice, stone and hedges, and build a shelter particles can't get into.</p>
+  </section>
+
+  <section id="more">
+    <h2>curious what's real?</h2>
+    <p class="sub">dewfog.com is where the souls come from: short, animated pages on the universe and the mind, explained simply.</p>
+    <ul class="more">
+      <li><a href="/the-particle-they-didnt-want-to-name.html"><b>why does a particle weigh anything?</b><span>the story of the higgs, one of the rare catches in the game.</span></a></li>
+      <li><a href="/emc2.html"><b>e = mc²</b><span>watch light turn into matter, and back again.</span></a></li>
+      <li><a href="/quantum-myths.html"><b>quantum myths, corrected</b><span>what the physics says, and what it doesn't.</span></a></li>
+      <li><a href="/fine-tuning.html"><b>why can atoms exist at all?</b><span>the numbers that let stars and life happen.</span></a></li>
+      <li><a href="/spacetime.html"><b>how gravity works</b><span>mass bends space and time.</span></a></li>
+      <li><a href="/universe.html"><b>how big is the universe?</b><span>from the solar system to the farthest galaxies.</span></a></li>
+    </ul>
+    <a class="cta quiet" href="/">explore all of dewfog</a>
+  </section>
+
+  <section id="get">
+    <canvas id="crewCanvas" aria-hidden="true"></canvas>
+    <h2>come and play</h2>
+    <p class="sub">free and open source. it runs on linux for now, and you build it from the source code. the steps are on the game's page.</p>
+    <a class="cta" href="https://github.com/fih-code/dewfog-game" target="_blank" rel="noopener">get the game on github</a>
+  </section>
+</main>
+
+<div id="dewContributeOverlay" aria-hidden="true">
+  <div id="dewContributePanel" role="dialog">
+    <button id="dewContributeClose" aria-label="close">×</button>
+    <p>aware of a scientific paper touching on consciousness as fundamental? share the link with <a id="dewMailLink" href="#" rel="nofollow">·&nbsp;·&nbsp;·</a>.</p>
+    <p>every submission gets read. not every one makes the cut.</p>
+  </div>
+</div>
+
+<script>
+// The six souls, drawn the way the game draws them (a port of the game's src/ghost.c).
+(function () {
+  var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var TAU = Math.PI * 2, RAD = Math.PI / 180;
+  var KAEL = 0, SOLA = 1, IRONLEAF = 2, PIP = 3, MARIGOLD = 4, TUMBLE = 5;
+  var LOOKS = [   // body, glow, outline
+    [[160,228,255],[ 70,185,255],[ 70,150,225]],
+    [[255,236,150],[255,196, 70],[220,160, 50]],
+    [[175,245,205],[ 80,225,145],[ 60,175,120]],
+    [[210,190,255],[150,120,255],[120, 95,215]],
+    [[255,205,175],[255,140,100],[220,115, 85]],
+    [[228,236,248],[185,205,255],[145,160,200]]
+  ];
+  var WHITE = [255,255,255], EYE = [22,26,44], BLUSH = [255,130,170];
+  function mix(a, b, k) { return a.map(function (v, i) { return Math.round(v + (b[i] - v) * k); }); }
+  function rgba(c, a) { return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + (a === undefined ? 1 : a) + ')'; }
+
+  function disc(g, x, y, r, c, a) { g.fillStyle = rgba(c, a); g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); }
+  function oval(g, x, y, rx, ry, c, a) { g.fillStyle = rgba(c, a); g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, TAU); g.fill(); }
+  function soft(g, x, y, r, c, a) {
+    var s = g.createRadialGradient(x, y, 0, x, y, r);
+    s.addColorStop(0, rgba(c, a)); s.addColorStop(1, rgba(c, 0));
+    g.fillStyle = s; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+  }
+  function ring(g, x, y, r0, r1, d0, d1, c) {
+    g.fillStyle = rgba(c); g.beginPath();
+    g.arc(x, y, r1, d0 * RAD, d1 * RAD); g.arc(x, y, r0, d1 * RAD, d0 * RAD, true); g.closePath(); g.fill();
+  }
+  function line(g, x0, y0, x1, y1, w, c, a) { g.strokeStyle = rgba(c, a); g.lineWidth = w; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); }
+  function pill(g, x, y, w, h, round, c) {
+    var r = Math.min(w, h) * round / 2;
+    g.fillStyle = rgba(c); g.beginPath();
+    g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
+    g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); g.fill();
+  }
+
+  // who, head centre, head radius, where it looks, which way the tail streams, time
+  function ghost(g, who, cx, cy, s, look, flow, t) {
+    var L = LOOKS[who], body = L[0], glow = L[1], deep = L[2], light = mix(body, WHITE, .65);
+    var facing = look[0] < -.05 ? -1 : 1;
+    var stretch = Math.hypot(flow[0], flow[1]) || 1, dx = flow[0] / stretch, dy = flow[1] / stretch;
+    var len = s * 2.3 * Math.min(stretch, 1.6), bx = cx + dx * s * .25, by = cy + s * .35 + dy * s * .25;
+    function tail(ox, oy, l, u, ph, wave, time) {
+      var sway = Math.sin(time * 5 - u * 6 + ph) * wave * u;
+      return [ox + dx * l * u - dy * sway, oy + dy * l * u + dx * sway];
+    }
+    function wisp(ox, oy, l, w, ph, wave, c, a) {
+      var p = [ox, oy];
+      for (var i = 1; i <= 14; i++) {
+        var u = i / 14, q = tail(ox, oy, l, u, ph, wave, t);
+        line(g, p[0], p[1], q[0], q[1], Math.max(1, w * (1 - u * .8)), c, a * (1 - u)); p = q;
+      }
+    }
+    function arm(side, lift) {
+      var ax = cx + side * s * .92, ay = cy + s * .32 - lift, hx = cx + side * s * 1.12, hy = cy + s * .22 - lift * 1.6;
+      disc(g, ax, ay, s * .24 + 1, deep); disc(g, hx, hy, s * .17 + 1, deep);
+      disc(g, ax, ay, s * .24, body); disc(g, hx, hy, s * .17, body);
+    }
+
+    g.globalCompositeOperation = 'lighter';
+    soft(g, cx, cy, s * 2.4, glow, .32);
+    var mid = tail(bx, by, len, .5, 0, s * .3, t);
+    soft(g, mid[0], mid[1], s * 1.4, glow, .18);
+    wisp(bx - dy * s * .35, by + dx * s * .35, len * 1.35, s * .16, 1.3, s * .45, light, .5);
+    wisp(bx + dy * s * .3, by - dx * s * .3, len * 1.2, s * .13, 2.6, s * .4, light, .45);
+    g.globalCompositeOperation = 'source-over';
+
+    var wave = Math.sin(t * 6) * s * .08, i, k, u, p;
+    arm(-facing, -wave);
+    for (var pass = 0; pass < 2; pass++) for (i = 16; i >= 0; i--) {
+      u = i / 16; p = tail(bx, by, len, u, 0, s * .3, t);
+      var r = s * .82 * Math.pow(1 - u, 1.1) + s * .05, fade = u < .55 ? 1 : 1 - (u - .55) / .45 * .85;
+      if (pass) disc(g, p[0], p[1], r, mix(body, light, u * .6), fade); else disc(g, p[0], p[1], r + 1.2, deep, fade * .7);
+    }
+    disc(g, cx, cy, s + 1.4, deep); disc(g, cx, cy, s, body);
+    soft(g, cx, cy - s * .1, s * .85, light, .75);
+    disc(g, cx - facing * s * .42, cy - s * .5, s * .16, WHITE, .55);
+
+    var fx = cx + look[0] * s * .2, fy = cy + look[1] * s * .12 - s * .04;
+    var blink = !still && (t + who * .7) % 4.2 < .13;
+    for (k = -1; k <= 1; k += 2) {
+      var ex = fx + k * s * .36;
+      if (blink) line(g, ex - s * .17, fy, ex + s * .17, fy, Math.max(1.5, s * .07), EYE);
+      else {
+        oval(g, ex, fy, s * .19, s * .24, EYE);
+        disc(g, ex - s * .06, fy - s * .09, s * .075, WHITE); disc(g, ex + s * .06, fy + s * .08, s * .035, WHITE, .8);
+        if (who === TUMBLE) { g.fillStyle = rgba(body); g.fillRect(ex - s * .22, fy - s * .27, s * .44, s * .2); }
+        if (who === SOLA || who === MARIGOLD) {
+          var ox = ex + k * s * .16, oy = fy - s * .17, lw = Math.max(1.2, s * .05);
+          line(g, ox, oy, ox + k * s * .13, oy - s * .07, lw, EYE);
+          line(g, ox - k * s * .05, oy - s * .05, ox + k * s * .03, oy - s * .16, lw, EYE);
+        }
+      }
+      disc(g, fx + k * s * .58, fy + s * .26, s * .12, BLUSH, .35);
+    }
+    if (who === TUMBLE) {
+      for (k = -1; k <= 1; k += 2) {
+        oval(g, fx + k * s * .36, fy - s * .34, s * .2, s * .08, deep); oval(g, fx + k * s * .36, fy - s * .34 - 1, s * .18, s * .07, [250,250,255]);
+        disc(g, fx + k * s * .13, fy + s * .3, s * .13 + 1, deep); disc(g, fx + k * s * .13, fy + s * .3, s * .13, [250,250,255]);
+      }
+    } else ring(g, fx, fy + s * .2, s * .11, s * .11 + Math.max(1.3, s * .055), 25, 155, EYE);
+    arm(facing, wave);
+
+    if (who === SOLA) {
+      pill(g, cx - s * .82 - 1, cy + s * .5 - 1, s * 1.64 + 2, s * .26 + 2, 1, [170,45,60]);
+      pill(g, cx - s * .82, cy + s * .5, s * 1.64, s * .26, 1, [235,80,80]);
+      wisp(cx - facing * s * .5, cy + s * .63, s * .9, s * .22, .5, s * .25, [235,80,80], 1);
+    } else if (who === IRONLEAF) {
+      ring(g, cx, cy, s * .5, s * 1.1, 192, 348, [110,120,140]); ring(g, cx, cy, s * .54, s * 1.05, 194, 346, [190,200,215]);
+      ring(g, cx, cy, s * .5, s * .6, 192, 348, [110,120,140]);
+      disc(g, cx - facing * s * .3, cy - s * .85, s * .08, WHITE, .8);
+      for (i = 0; i < 4; i++) {
+        var a = i / 3 * .9;
+        disc(g, cx - facing * s * (.1 + a * .6), cy - s * (1.15 + .25 * Math.sin(a * 3)) + Math.sin(t * 7 + i) * s * .03, s * (.2 - i * .025), [230,70,90]);
+      }
+    } else if (who === PIP) {
+      pill(g, cx - s * .55 - 1, cy - s * 1.42 - 1, s * 1.1 + 2, s * .62 + 2, .6, [95,60,35]);
+      pill(g, cx - s * .55, cy - s * 1.42, s * 1.1, s * .62, .6, [150,100,60]);
+      g.fillStyle = 'rgb(225,85,70)'; g.fillRect(cx - s * .55, cy - s * 1.02, s * 1.1, s * .15);
+      oval(g, cx, cy - s * .8, s + 1, s * .2 + 1, [95,60,35]); oval(g, cx, cy - s * .8, s, s * .2, [150,100,60]);
+    } else if (who === MARIGOLD) {
+      var puffs = [[-.36, -1.2, .36], [0, -1.38, .44], [.36, -1.2, .36]], hat = [252,252,255], edge = [190,195,210];
+      puffs.forEach(function (q) { disc(g, cx + q[0] * s, cy + q[1] * s, q[2] * s + 1.2, edge); });
+      pill(g, cx - s * .55 - 1, cy - s * 1.05 - 1, s * 1.1 + 2, s * .34 + 2, .4, edge);
+      puffs.forEach(function (q) { disc(g, cx + q[0] * s, cy + q[1] * s, q[2] * s, hat); });
+      pill(g, cx - s * .55, cy - s * 1.05, s * 1.1, s * .34, .4, hat);
+    }
+  }
+
+  // ── stages: each canvas draws only while it is on screen ────────────────
+  var pointer = null, stages = [];
+  addEventListener('pointermove', function (e) { pointer = [e.clientX, e.clientY]; }, { passive: true });
+  function stage(canvas, draw) {
+    var st = { c: canvas, g: canvas.getContext('2d'), draw: draw, on: false };
+    st.fit = function () {
+      var d = Math.min(devicePixelRatio || 1, 2);
+      st.w = canvas.clientWidth; st.h = canvas.clientHeight;
+      canvas.width = Math.round(st.w * d); canvas.height = Math.round(st.h * d);
+      st.g.setTransform(d, 0, 0, d, 0, 0);
+    };
+    st.paint = function (t) { st.g.clearRect(0, 0, st.w, st.h); st.box = canvas.getBoundingClientRect(); draw(st, t); };
+    st.fit(); stages.push(st);
+    new IntersectionObserver(function (en) { st.on = en[en.length - 1].isIntersecting; }, { rootMargin: '80px' }).observe(canvas);
+    return st;
+  }
+  // eyes follow the pointer; without one they look a little ahead
+  function gaze(st, x, y) {
+    if (!pointer || still) return [.15, .3];
+    var dx = pointer[0] - st.box.left - x, dy = pointer[1] - st.box.top - y, d = Math.max(Math.hypot(dx, dy), 90);
+    return [dx / d, dy / d];
+  }
+  function ease(k) { k = Math.max(0, Math.min(1, k)); return 1 - Math.pow(1 - k, 3); }
+
+  // hero: the crew floats in one by one, among drifting particles
+  var sprites = new Image(); sprites.src = '/images/dewfog-particles.webp';
+  sprites.onload = function () { if (still) paintAll(); };
+  var ORDER = [IRONLEAF, KAEL, MARIGOLD, SOLA, PIP, TUMBLE];
+  stage(document.getElementById('heroCanvas'), function (st, t) {
+    var g = st.g, w = st.w, h = st.h, i, narrow = w < 700;
+    for (i = 0; i < 90; i++) {
+      var sx = Math.abs(Math.sin(i * 127.1) * 43758.5) % 1 * w, sy = Math.abs(Math.sin(i * 311.7) * 24634.6) % 1 * h;
+      disc(g, sx, sy, i % 7 ? .8 : 1.5, i % 5 ? [159,232,219] : [240,198,154], .25 + .2 * Math.sin(t * .8 + i));
+    }
+    var top = document.getElementById('heroText').offsetHeight + 10, room = h - top, bits = narrow ? 4 : 9;
+    var size = narrow ? 72 : 104;
+    if (sprites.complete && sprites.naturalWidth) for (i = 0; i < bits; i++) {
+      var px = ((i + .5) / bits * w + Math.sin(t * .3 + i * 2) * 26 + (i === 6 ? w * .075 : 0)), low = i % 2;
+      var py = top + room * (low ? .89 : .1) + Math.sin(t * .7 + i) * 12;
+      if (narrow) { px = w * (low ? .67 : .345) + Math.sin(t * .6 + i) * 5; py = top + room * (i < 2 ? .05 : .52) + Math.sin(t * .9 + i) * 5; }
+      g.drawImage(sprites, i * 256, 0, 256, 256, px - size / 2, py - size / 2, size, size);
+    }
+    var cols = narrow ? 3 : 6, rows = 6 / cols, s = Math.min(w / cols * .24, room / rows * .17, 62);
+    for (i = 0; i < 6; i++) {
+      var col = i % cols, row = Math.floor(i / cols), k = still ? 1 : ease((t - .25 - i * .28) / 1.3);
+      var x = w * (.5 + (col - (cols - 1) / 2) * (narrow ? .31 : .145));
+      var y = top + room * ((row + .42) / rows) + (narrow ? 0 : (i % 2 ? 1 : -1) * room * .07) + (still ? 0 : Math.sin(t * 1.5 + i * 1.4) * 8);
+      var from = i % 2 ? 1 : -1;
+      x += (1 - k) * from * w * .9;
+      var flow = [-.45 * k + from * 1.2 * (1 - k), .9 * k + .2];
+      if (k > 0) ghost(g, ORDER[i], x, y, s, k < .9 ? [-from, .1] : gaze(st, x, y), flow, t + i * .9);
+    }
+  });
+
+  document.querySelectorAll('.card canvas').forEach(function (c, i) {
+    stage(c, function (st, t) {
+      var s = Math.min(st.h * .168, st.w * .19), x = st.w / 2 + s * .3, y = st.h * .44 + (still ? 0 : Math.sin(t * 1.8 + i) * 5);
+      ghost(st.g, +c.dataset.ghost, x, y, s, gaze(st, x, y), [-.45, .9], t + i);
+    });
+  });
+
+  stage(document.getElementById('crewCanvas'), function (st, t) {
+    var gap = Math.min(st.w / 6.4, 118), s = gap * .3;
+    for (var i = 0; i < 6; i++) {
+      var x = st.w / 2 + (i - 2.5) * gap + s * .2, y = st.h * .42 + (still ? 0 : Math.sin(t * 3 + i * .9) * 9);
+      ghost(st.g, i, x, y, s, gaze(st, x, y), [-.3, .9], t + i);
+    }
+  });
+
+  var start = performance.now();
+  function paintAll() { stages.forEach(function (st) { st.paint(3); }); }
+  function loop(now) {
+    stages.forEach(function (st) { if (st.on) st.paint((now - start) / 1000); });
+    requestAnimationFrame(loop);
+  }
+  addEventListener('resize', function () { stages.forEach(function (st) { st.fit(); }); if (still) paintAll(); });
+  if (still) paintAll(); else requestAnimationFrame(loop);
+}());
+</script>
+
+<noscript>
+<div style="background:rgba(7,13,16,.96);border-top:1px solid rgba(159,232,219,.08);padding:12px clamp(16px,4vw,40px);font-family:monospace;font-size:10px;color:rgba(159,232,219,.55);display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.8rem;">
+  <a href="/" style="color:rgba(159,232,219,.7);">dewfog</a>
+  <a href="/double-slit.html" style="color:rgba(159,232,219,.55);">double slit</a>
+  <a href="/emc2.html" style="color:rgba(159,232,219,.55);">e=mc²</a>
+  <a href="/entanglement.html" style="color:rgba(159,232,219,.55);">entanglement</a>
+  <a href="/near-death.html" style="color:rgba(159,232,219,.55);">near death</a>
+  <a href="/oneness.html" style="color:rgba(159,232,219,.55);">oneness</a>
+  <a href="/superposition.html" style="color:rgba(159,232,219,.55);">superposition</a>
+  <a href="/holographic.html" style="color:rgba(159,232,219,.55);">holographic</a>
+  <a href="/many-worlds.html" style="color:rgba(159,232,219,.55);">many worlds</a>
+  <a href="/hard-problem.html" style="color:rgba(159,232,219,.55);">hard problem</a>
+  <a href="/entropy.html" style="color:rgba(159,232,219,.55);">entropy</a>
+  <a href="/universe.html" style="color:rgba(159,232,219,.55);">universe</a>
+  <a href="/black-hole.html" style="color:rgba(159,232,219,.55);">black hole</a>
+  <a href="/spacetime.html" style="color:rgba(159,232,219,.55);">spacetime</a>
+  <a href="/present-moment.html" style="color:rgba(159,232,219,.55);">present moment</a>
+  <a href="/default-mode.html" style="color:rgba(159,232,219,.55);">default mode</a>
+  <a href="/interface-theory.html" style="color:rgba(159,232,219,.55);">interface theory</a>
+  <a href="/antenna.html" style="color:rgba(159,232,219,.55);">the antenna</a>
+  <a href="/quantum-myths.html" style="color:rgba(159,232,219,.55);">quantum myths</a>
+  <a href="/fine-tuning.html" style="color:rgba(159,232,219,.55);">fine-tuning</a>
+  <a href="/self-inquiry.html" style="color:rgba(159,232,219,.55);">self-inquiry</a>
+  <a href="/cell-turnover.html" style="color:rgba(159,232,219,.55);">cell turnover</a>
+  <a href="/split-brain.html" style="color:rgba(159,232,219,.55);">split brain</a>
+  <a href="/realer-than-real.html" style="color:rgba(159,232,219,.55);">dmt</a>
+  <a href="/leaving-on-command.html" style="color:rgba(159,232,219,.55);">out-of-body experience</a>
+  <a href="/gateway.html" style="color:rgba(159,232,219,.55);">gateway report</a>
+  <a href="/the-particle-they-didnt-want-to-name.html" style="color:rgba(159,232,219,.55);">higgs boson</a>
+  <a href="/free-will.html" style="color:rgba(159,232,219,.55);">free will</a>
+  <a href="/terminal-lucidity.html" style="color:rgba(159,232,219,.55);">terminal lucidity</a>
+  <a href="/covert-consciousness.html" style="color:rgba(159,232,219,.55);">covert consciousness</a>
+  <a href="/lucid-dreaming.html" style="color:rgba(159,232,219,.55);">lucid dreaming</a>
+  <a href="/reincarnation.html" style="color:rgba(159,232,219,.55);">reincarnation</a>
+  <a href="/tesla-quote.html" style="color:rgba(159,232,219,.55);">tesla quote</a>
+  <a href="/biophotons.html" style="color:rgba(159,232,219,.55);">biophotons</a>
+  <a href="/advaita.html" style="color:rgba(159,232,219,.55);">advaita vedanta</a>
+  <a href="/dewfog-game.html" style="color:rgba(159,232,219,.55);">the game</a>
+</div>
+</noscript>
+
+<script>
+(function () {
+  var burger = document.getElementById('nav-burger');
+  var links  = document.getElementById('nav-links');
+  if (!burger || !links) return;
+
+  burger.addEventListener('click', function (e) {
+    e.stopPropagation();
+    var open = links.classList.toggle('open');
+    burger.classList.toggle('open', open);
+    burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+
+  document.addEventListener('pointerdown', function (e) {
+    if (!links.classList.contains('open')) return;
+    if (!links.contains(e.target) && e.target !== burger) {
+      links.classList.remove('open');
+      burger.classList.remove('open');
+      burger.setAttribute('aria-expanded', 'false');
+    }
+  });
+}());
+
+(function () {
+  var contribBtn     = document.getElementById('dewContribute');
+  var contribOverlay = document.getElementById('dewContributeOverlay');
+  var contribClose   = document.getElementById('dewContributeClose');
+  var mailLink       = document.getElementById('dewMailLink');
+  if (!contribBtn || !contribOverlay) return;
+
+  // assembled at runtime so the address never sits in the page source as plain text
+  var mailUser = String.fromCharCode(115,117,112,112,111,114,116);          // support
+  var mailHost = String.fromCharCode(100,101,119,102,111,103,46,99,111,109); // dewfog.com
+  var mailAddr = mailUser + String.fromCharCode(64) + mailHost;
+  if (mailLink) {
+    mailLink.href = String.fromCharCode(109,97,105,108,116,111,58) + mailAddr; // mailto:
+    mailLink.textContent = mailAddr;
+  }
+
+  function openContrib() {
+    contribOverlay.classList.add('open');
+    contribOverlay.setAttribute('aria-hidden', 'false');
+    contribClose.focus();
+  }
+  function closeContrib() {
+    contribOverlay.classList.remove('open');
+    contribOverlay.setAttribute('aria-hidden', 'true');
+    contribBtn.focus();
+  }
+
+  contribBtn.addEventListener('click', function (e) { e.stopPropagation(); openContrib(); });
+  contribClose.addEventListener('click', closeContrib);
+  contribOverlay.addEventListener('pointerdown', function (e) {
+    if (e.target === contribOverlay) closeContrib();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && contribOverlay.classList.contains('open')) closeContrib();
+  });
+}());
+</script>
+<script src="/music.js" defer></script>
+</body>
+</html>

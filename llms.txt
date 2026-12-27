@@ -41,3 +41,7 @@ Each page below is a short, animated, plainly-explained look at one topic — a 
 - [Do human cells actually emit light?](https://dewfog.com/biophotons.html)
 - [If Advaita Vedanta were true, would it explain everything?](https://dewfog.com/advaita.html)
 - [Did Tesla really say "energy, frequency, and vibration"?](https://dewfog.com/tesla-quote.html)
+
+## The game
+
+- [Dewfog, the game](https://dewfog.com/dewfog-game.html): a free, open-source game for kids and families about catching all 19 particles, building real atoms and molecules, and using them to survive, alone or with friends.
